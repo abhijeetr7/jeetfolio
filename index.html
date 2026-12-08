@@ -1,0 +1,2259 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jeet A Java Fullstack Developer &amp; Builder</title>
+  <meta name="description" content="Abhijeet Sitafale (Jeet) — Full-stack software engineer and builder focused on modern, scalable, and offline-ready web platforms, ERP/CRM systems, hardware tinkering, and creative systems." />
+
+  <!-- Fonts: Archivo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#faf7f3',
+            ink: '#111111',
+            muted: 'rgba(17, 17, 17, 0.56)',
+            hairline: 'rgba(17, 17, 17, 0.12)',
+            'cream-soft': 'rgba(250, 247, 243, 0.12)'
+          },
+          fontFamily: {
+            archivo: ['Archivo', 'Inter', 'sans-serif'],
+            inter: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       CORE DESIGN TOKENS & TYPOGRAPHY
+       \========================================================================= */
+    :root {
+      --bg-cream: #faf7f3;
+      --bg-ink: #111111;
+      --text-ink: #111111;
+      --text-muted: rgba(17, 17, 17, 0.56);
+      --text-cream: #faf7f3;
+      --border-ink: rgba(17, 17, 17, 0.12);
+      --border-cream: rgba(250, 247, 243, 0.18);
+      --radius-card: 20px;
+      --radius-btn: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      color: var(--text-ink);
+      font-family: 'Archivo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Subtle tactile grain overlay across page */
+    .grain-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(17, 17, 17, 0.85) 0.65px, transparent 0.65px);
+      background-size: 4px 4px;
+    }
+
+    /* =========================================================================
+       ROLLING TEXT HOVER EFFECT
+       \========================================================================= */
+    .rolling-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      transition: transform 0.25s var(--ease-out), background-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+    }
+
+    .rolling-btn:active {
+      transform: scale(0.97);
+    }
+
+    .rolling-text {
+      position: relative;
+      display: inline-flex;
+      overflow: hidden;
+      line-height: 1.2;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .rolling-text-track {
+      display: flex;
+      transition: transform 0.36s var(--ease-out);
+    }
+
+    .rolling-text-clone {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      display: flex;
+      width: 100%;
+    }
+
+    .rolling-btn:hover .rolling-text-track,
+    .rolling-btn:focus-visible .rolling-text-track {
+      transform: translateY(-100%);
+    }
+
+    .rolling-char {
+      display: inline-block;
+      transition: transform 0.36s var(--ease-out);
+    }
+
+    /* =========================================================================
+       FLOATING PILL NAVBAR & DRAWER
+       \========================================================================= */
+    .floating-nav-wrap {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      width: min(92vw, 360px);
+      transition: width 0.38s var(--ease-out);
+    }
+
+    .floating-nav-wrap.is-open {
+      width: min(92vw, 440px);
+    }
+
+    .floating-nav {
+      background-color: var(--bg-ink);
+      color: var(--text-cream);
+      border-radius: 20px;
+      box-shadow: 0 14px 36px rgba(17, 17, 17, 0.18), 0 0 0 1px rgba(250, 247, 243, 0.08);
+      overflow: hidden;
+    }
+
+    .menu-toggle-btn {
+      width: 44px;
+      height: 36px;
+      background-color: var(--bg-cream);
+      color: var(--bg-ink);
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      transition: transform 0.22s var(--ease-out), background-color 0.2s ease;
+    }
+
+    .menu-toggle-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .menu-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: var(--bg-ink);
+      transition: all 0.32s var(--ease-out);
+    }
+
+    .menu-toggle-btn.is-open {
+      gap: 0;
+    }
+
+    .menu-toggle-btn.is-open .dot-mid {
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    .menu-toggle-btn.is-open .dot-left {
+      position: absolute;
+      width: 16px;
+      height: 2px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+    }
+
+    .menu-toggle-btn.is-open .dot-right {
+      position: absolute;
+      width: 16px;
+      height: 2px;
+      border-radius: 2px;
+      transform: rotate(-45deg);
+    }
+
+    .nav-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.42s var(--ease-out), opacity 0.32s ease;
+    }
+
+    .nav-drawer.is-open {
+      max-height: 420px;
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       HERO DISPLAY & HOLOGRAPHIC ACCENTS
+       \========================================================================= */
+    .hero-display {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 0.9;
+      color: var(--text-ink);
+      font-size: clamp(2.85rem, 11.8vw, 6.8rem);
+      text-align: center;
+    }
+
+    .holo-shape {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      will-change: transform;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .holo-shape:active {
+      cursor: grabbing;
+    }
+
+    .holo-shape img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* 3D Portrait Card */
+    .portrait-stage {
+      perspective: 1200px;
+    }
+
+    .portrait-card {
+      transform-style: preserve-3d;
+      transition: transform 0.75s var(--ease-out), filter 0.4s ease;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+    }
+
+    .portrait-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .portrait-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .portrait-face-back {
+      transform: rotateY(180deg);
+    }
+
+    .portrait-grayscale .portrait-img {
+      filter: grayscale(100%) contrast(1.04);
+      transition: filter 0.35s ease;
+    }
+
+    .portrait-grayscale:hover .portrait-img {
+      filter: grayscale(20%) contrast(1.05);
+    }
+
+    /* =========================================================================
+       ARROW CTA BUTTON
+       \========================================================================= */
+    .arrow-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .arrow-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid currentColor;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.28s var(--ease-out), color 0.28s var(--ease-out), transform 0.28s var(--ease-out);
+    }
+
+    .arrow-icon-main,
+    .arrow-icon-secondary {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.32s var(--ease-out);
+    }
+
+    .arrow-icon-secondary {
+      position: absolute;
+      transform: translate(-18px, 18px) rotate(-45deg);
+    }
+
+    .arrow-icon-main {
+      transform: rotate(-45deg);
+    }
+
+    .arrow-cta:hover .arrow-icon-main {
+      transform: translate(18px, -18px) rotate(-45deg);
+    }
+
+    .arrow-cta:hover .arrow-icon-secondary {
+      transform: translate(0, 0) rotate(-45deg);
+    }
+
+    /* =========================================================================
+       SCROLL-TRIGGERED WORD HIGHLIGHT QUOTE
+       \========================================================================= */
+    .quote-word {
+      display: inline-block;
+      margin-right: 0.26em;
+      color: rgba(17, 17, 17, 0.14);
+      transition: color 0.22s ease, transform 0.22s ease;
+    }
+
+    .quote-word.is-active {
+      color: #111111;
+    }
+
+    /* =========================================================================
+       SCROLL REVEAL ANIMATIONS
+       \========================================================================= */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+    }
+
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       PROJECT CARDS
+       \========================================================================= */
+    .project-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .project-image-wrap {
+      aspect-ratio: 1.45 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      background-color: #e9e4dc;
+      box-shadow: 0 8px 24px rgba(17, 17, 17, 0.06);
+      transition: transform 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out);
+    }
+
+    .project-card:hover .project-image-wrap {
+      box-shadow: 0 18px 36px rgba(17, 17, 17, 0.12);
+    }
+
+    .project-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s var(--ease-out);
+    }
+
+    .project-card:hover .project-image-wrap img {
+      transform: scale(1.045);
+    }
+
+    /* =========================================================================
+       3D FLIPPABLE TESTIMONIAL CARDS
+       \========================================================================= */
+    .flip-scene {
+      perspective: 1200px;
+      min-height: 330px;
+      cursor: pointer;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 330px;
+      transform-style: preserve-3d;
+      transition: transform 0.7s var(--ease-out);
+      border-radius: 20px;
+    }
+
+    .flip-scene:hover .flip-card,
+    .flip-scene.is-flipped .flip-card,
+    .flip-scene:focus-within .flip-card {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      background-color: var(--bg-ink);
+      color: var(--text-cream);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 28px rgba(17, 17, 17, 0.12);
+    }
+
+    .flip-face-back {
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, #161616 0%, #0d0d0d 100%);
+      border: 1px solid rgba(250, 247, 243, 0.08);
+    }
+
+    .flip-face-front {
+      transform: rotateY(180deg);
+      border: 1px solid rgba(250, 247, 243, 0.12);
+    }
+
+    /* =========================================================================
+       THOUGHTS / BLOG CARDS
+       \========================================================================= */
+    .thought-card {
+      position: relative;
+      min-height: 440px;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px;
+      cursor: pointer;
+      color: var(--text-cream);
+      box-shadow: 0 12px 28px rgba(17, 17, 17, 0.09);
+      transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+    }
+
+    .thought-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(17, 17, 17, 0.16);
+    }
+
+    .thought-card img.thought-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s var(--ease-out);
+      z-index: 0;
+    }
+
+    .thought-card:hover img.thought-bg {
+      transform: scale(1.05);
+    }
+
+    .thought-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17, 17, 17, 0.08) 0%, rgba(17, 17, 17, 0.45) 48%, rgba(10, 10, 10, 0.94) 100%);
+      z-index: 1;
+    }
+
+    /* =========================================================================
+       SOCIAL ICON ROLLING BUTTON
+       \========================================================================= */
+    .social-roll-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background-color: rgba(17, 17, 17, 0.08);
+      color: var(--text-ink);
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+    }
+
+    .social-roll-btn:hover {
+      background-color: rgba(17, 17, 17, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .social-icon-top,
+    .social-icon-bottom {
+      width: 20px;
+      height: 20px;
+      transition: transform 0.34s var(--ease-out);
+    }
+
+    .social-icon-bottom {
+      position: absolute;
+      transform: translateY(28px);
+    }
+
+    .social-roll-btn:hover .social-icon-top {
+      transform: translateY(-28px);
+    }
+
+    .social-roll-btn:hover .social-icon-bottom {
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       FORM INPUTS
+       \========================================================================= */
+    .dark-input {
+      width: 100%;
+      background: rgba(250, 247, 243, 0.03);
+      border: 1px solid rgba(250, 247, 243, 0.32);
+      border-radius: 12px;
+      color: var(--text-cream);
+      font-family: 'Archivo', sans-serif;
+      font-size: 16px;
+      padding: 12px 14px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .dark-input::placeholder {
+      color: rgba(250, 247, 243, 0.5);
+    }
+
+    .dark-input:focus {
+      outline: none;
+      border-color: var(--text-cream);
+      background: rgba(250, 247, 243, 0.06);
+    }
+
+    /* =========================================================================
+       MODAL BACKDROP & PANEL
+       \========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background-color: rgba(17, 17, 17, 0.68);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.28s var(--ease-out);
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-panel {
+      background-color: var(--bg-cream);
+      color: var(--text-ink);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+      transform: translateY(16px) scale(0.98);
+      transition: transform 0.34s var(--ease-out);
+    }
+
+    .modal-backdrop.is-open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Watermark Footer Text */
+    .watermark-text {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 800;
+      font-size: clamp(5.5rem, 25vw, 22rem);
+      line-height: 0.85;
+      letter-spacing: -0.03em;
+      color: rgba(250, 247, 243, 0.08);
+      user-select: none;
+      pointer-events: none;
+      text-align: center;
+      white-space: nowrap;
+    }
+    
+.marquee-wrapper {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  /* Optional: subtle fade on the left and right edges */
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4rem;
+  padding-right: 4rem; /* Must match gap so the loop seam is invisible */
+  will-change: transform;
+  animation: watermark-marquee 18s linear infinite;
+}
+
+.marquee-track .watermark-text {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@keyframes watermark-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+/* Optional: pause smoothly on hover */
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+    
+    .portrait-face,
+.portrait-face img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none; /* Prevents long-press "Open in new tab / Save" on iOS/mobile */
+}
+  </style>
+</head>
+
+<body class="bg-cream text-ink font-archivo antialiased selection:bg-ink selection:text-cream">
+  <!-- Subtle Grain Texture -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- =======================================================================
+       1. FLOATING TOP PILL NAVBAR WITH EXPANDABLE DRAWER
+       \======================================================================= -->
+  <header id="floatingNavWrap" class="floating-nav-wrap" role="banner">
+    <nav id="floatingNav" class="floating-nav" aria-label="Primary Navigation">
+      <div class="flex items-center justify-between px-4 py-3">
+        <a href="#hero-section" class="text-[20px] font-semibold tracking-tight text-cream hover:opacity-85 transition-opacity">
+          Jeet
+        </a>
+
+        <div class="flex items-center gap-2.5">
+          <span class="hidden sm:inline-block text-[12px] tracking-wide uppercase text-cream/60 font-medium">
+            Menu
+          </span>
+          <button
+            id="menuToggleBtn"
+            type="button"
+            class="menu-toggle-btn"
+            aria-expanded="false"
+            aria-controls="navDrawer"
+            aria-label="Toggle navigation menu"
+          >
+            <span class="menu-dot dot-left"></span>
+            <span class="menu-dot dot-mid"></span>
+            <span class="menu-dot dot-right"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Drawer -->
+      <div id="navDrawer" class="nav-drawer border-t border-cream/10">
+        <div class="px-5 py-5 flex flex-col gap-2">
+          <a href="#hero-section" class="drawer-link flex items-center justify-between py-2.5 px-3 rounded-xl text-[17px] font-medium text-cream hover:bg-cream/10 transition-colors">
+            <span>Home</span>
+            <span class="text-xs text-cream/50">01</span>
+          </a>
+          <a href="#bio-section" class="drawer-link flex items-center justify-between py-2.5 px-3 rounded-xl text-[17px] font-medium text-cream hover:bg-cream/10 transition-colors">
+            <span>About Me</span>
+            <span class="text-xs text-cream/50">02</span>
+          </a>
+          <a href="#services" class="drawer-link flex items-center justify-between py-2.5 px-3 rounded-xl text-[17px] font-medium text-cream hover:bg-cream/10 transition-colors">
+            <span>Services</span>
+            <span class="text-xs text-cream/50">03</span>
+          </a>
+          <a href="#work" class="drawer-link flex items-center justify-between py-2.5 px-3 rounded-xl text-[17px] font-medium text-cream hover:bg-cream/10 transition-colors">
+            <span>Work</span>
+            <span class="text-xs text-cream/50">04</span>
+          </a>
+          <a href="#thoughts" class="drawer-link flex items-center justify-between py-2.5 px-3 rounded-xl text-[17px] font-medium text-cream hover:bg-cream/10 transition-colors">
+            <span>Thoughts</span>
+            <span class="text-xs text-cream/50">05</span>
+          </a>
+          <a href="#contact" class="drawer-link flex items-center justify-between py-2.5 px-3 rounded-xl text-[17px] font-medium text-cream hover:bg-cream/10 transition-colors">
+            <span>Contact</span>
+            <span class="text-xs text-cream/50">06</span>
+          </a>
+
+          <div class="pt-3 mt-2 border-t border-cream/10 flex items-center justify-between gap-2">
+            <span class="text-xs text-cream/60">Available for select builds</span>
+            <a href="#contact" class="drawer-link rolling-btn bg-cream text-ink px-3.5 py-2 rounded-lg text-sm font-medium">
+              <span class="rolling-text" data-roll="Start a Project">Start a Project</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         2. HERO SECTION + PORTRAIT CARD WITH GRAYSCALE & FLIP TOGGLE
+         \===================================================================== -->
+    <section
+      id="hero-section"
+      class="relative min-h-screen w-full flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-28 pb-8 max-w-[1260px] mx-auto"
+    >
+      <!-- Top spacer / status strip -->
+      <div class="flex items-center justify-between text-[13px] sm:text-[14px] text-muted pt-2">
+        <span class="inline-flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+          <span>ImJeetRS · Code &amp; Throttle</span>
+        </span>
+        <span class="hidden sm:inline">Full-Stack &amp; Creative Systems</span>
+      </div>
+
+      <!-- Center Display Typography + Draggable Holographic Accents -->
+      <div class="relative my-auto py-10 sm:py-16 flex flex-col items-center justify-center select-none">
+        <!-- Exact Framer holographic asset 1 -->
+        <div
+          id="holoShapeLeft"
+          class="holo-shape absolute -top-2 left-2 sm:left-8 lg:left-14 w-16 h-16 sm:w-28 sm:h-28 lg:w-36 lg:h-36 z-20"
+          title="Drag me around!"
+          aria-label="Draggable holographic triangle accent"
+          role="img"
+        >
+          <img
+            src="https://framerusercontent.com/images/lIIjRX5gxRdY7UWw5wqIXicPOA.png?scale-down-to=512&width=2550&height=2550"
+            alt=""
+            draggable="false"
+            class="h-full w-full object-contain pointer-events-none"
+          />
+        </div>
+
+        <!-- Exact Framer holographic asset 2 -->
+        <div
+          id="holoShapeRight"
+          class="holo-shape absolute -bottom-4 right-2 sm:right-8 lg:right-14 w-20 h-20 sm:w-32 sm:h-32 lg:w-40 lg:h-40 z-20"
+          title="Drag me around!"
+          aria-label="Draggable holographic triangle accent"
+          role="img"
+        >
+          <img
+            src="https://framerusercontent.com/images/OLDYsHB9RMavvQrkVRNy08ZXYE.png?scale-down-to=512&width=2550&height=2550"
+            alt=""
+            draggable="false"
+            class="h-full w-full object-contain pointer-events-none"
+          />
+        </div>
+
+        <h1 class="hero-display z-10">
+          <span class="block">JAVA FULLSTACK</span>
+          <span class="block">DEVELOPER</span>
+        </h1>
+      </div>
+
+      <!-- Bottom Row: Year Badge, Portrait Card with Controls, & Since Badge -->
+      <div class="grid grid-cols-1 md:grid-cols-12 items-end gap-6 pt-4 z-10">
+        <!-- Left Badge -->
+        <div class="md:col-span-3 flex items-center justify-between md:justify-start order-2 md:order-1">
+          <span class="text-[36px] sm:text-[52px] lg:text-[64px] font-semibold tracking-tight leading-none text-ink">
+            ©2026
+          </span>
+        </div>
+
+        <!-- Center Portrait Card + Interactive Grayscale & Flip Controls -->
+        <div class="md:col-span-6 flex flex-col items-center gap-3 order-1 md:order-2">
+          <div id="portraitContainer" class="portrait-stage portrait-grayscale w-[210px] sm:w-[250px] lg:w-[280px] aspect-[0.86/1]">
+            <div id="portraitCard" class="portrait-card">
+              <!-- Front Face -->
+<div class="portrait-face bg-ink shadow-xl border border-ink/10 select-none">
+  <img
+    src="./img01.png"
+    alt="Portrait of Abhijeet Jeet Sitafale — Java Fullstack Developer"
+    draggable="false"
+    ondragstart="return false;"
+    class="portrait-img w-full h-full object-cover object-center select-none pointer-events-none"
+    onerror="this.onerror=null;this.src='https://placehold.co/600x700/111111/faf7f3?text=JEET';"
+  />
+  <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 via-black/30 to-transparent flex items-center justify-between text-cream text-xs">
+    <span class="font-medium">Abhijeet (Jeet) · Fullstack Dev</span>
+    <span class="opacity-80">Pune / MH</span>
+  </div>
+</div>
+
+              <!-- Back Face -->
+              <div class="portrait-face portrait-face-back bg-ink text-cream p-5 flex flex-col justify-between shadow-xl border border-cream/15">
+                <div class="flex items-center justify-between text-xs uppercase tracking-wider text-cream/60">
+                  <span>Code &amp; Throttle</span>
+                  <span>v26.12</span>
+                </div>
+                <div class="space-y-2">
+                  <p class="text-lg font-semibold leading-snug">
+                    Building enterprise ERP/CRM systems, offline-first web apps, and DIY hardware &amp; moto builds.
+                  </p>
+                  <p class="text-xs text-cream/70 leading-relaxed">
+                    Java · Spring Boot · Hibernate · Angular · React · TypeScript · SQL/MariaDB · Docker · AWS Lightsail
+                  </p>
+                </div>
+                <div class="text-xs text-cream/60 flex items-center justify-between pt-2 border-t border-cream/10">
+                  <span>Click Flip to return</span>
+                  <span>↗</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Grayscale & 3D Flip Controls -->
+          <div class="flex items-center gap-2">
+            <button
+              id="toggleGrayscaleBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-ink/8 hover:bg-ink/15 text-ink transition-colors cursor-pointer"
+            >
+              Grayscale: ON
+            </button>
+            <button
+              id="toggleFlipPortraitBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-ink text-cream hover:bg-ink/85 transition-colors cursor-pointer"
+            >
+              Flip Portrait
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Badge -->
+        <div class="md:col-span-3 flex items-center justify-between md:justify-end order-3">
+          <span class="text-[15px] sm:text-[18px] font-normal tracking-tight text-ink uppercase">
+            /CREATING SINCE 2023
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. BIO SECTION ("Hey!")
+         \===================================================================== -->
+    <section
+      id="bio-section"
+      class="w-full max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 py-24 sm:py-32"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-end">
+        <!-- Left Column: Hey! + Intro -->
+        <div class="md:col-span-5 flex flex-col justify-between gap-12 sm:gap-28 reveal-item">
+          <h2 class="text-[48px] sm:text-[64px] lg:text-[76px] font-semibold tracking-tight leading-none text-ink">
+            Hey!
+          </h2>
+          <p class="text-[20px] sm:text-[22px] font-semibold tracking-tight leading-[1.35] text-ink max-w-[340px]">
+            I’m Abhijeet call me Jeet, a mechanical engineer turned Java full-stack developer building ERP/CRM platforms, hardware experiments, and moto projects under Code &amp; Throttle.
+          </p>
+        </div>
+
+        <!-- Spacer Column -->
+        <div class="hidden md:block md:col-span-3"></div>
+
+        <!-- Right Column: Bio Paragraphs & Get Started CTA -->
+        <div class="md:col-span-4 flex flex-col gap-5 reveal-item">
+          <p class="text-[17px] sm:text-[18px] leading-[1.45] tracking-[-0.02em] text-ink">
+            At Raviesha Tech LLP, I build end-to-end enterprise ERP and CRM systems with Java, Spring Boot, Hibernate, Angular, React, TypeScript, pure CSS, MariaDB/SQL, Docker, and AWS Lightsail focusing on clean architecture and offline-ready workflows.
+          </p>
+          <p class="text-[17px] sm:text-[18px] leading-[1.45] tracking-[-0.02em] text-ink/85">
+            Alongside software, I support राधेय ट्रेडर्स in Chikhli, prototype ESP32 and salvaged-hardware builds, write about code and sustainability, and ride a KTM Duke 250 Gen 2 BS6.
+          </p>
+
+          <div class="pt-2">
+            <a href="#contact" class="arrow-cta text-[18px] font-medium text-ink">
+              <span class="rolling-text" data-roll="Get Started">Get Started</span>
+              <span class="arrow-box" aria-hidden="true">
+                <svg class="arrow-icon-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+                <svg class="arrow-icon-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SCROLL-TRIGGERED WORD-BY-WORD HIGHLIGHT QUOTE SECTION
+         \===================================================================== -->
+    <section
+      aria-label="Engineering philosophy statement"
+      class="w-full max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 py-20 sm:py-32"
+    >
+      <div class="max-w-[860px] mx-auto text-center">
+        <p
+          id="highlightQuote"
+          class="text-[24px] sm:text-[32px] lg:text-[38px] font-medium tracking-[-0.02em] leading-[1.24]"
+        >
+          From idea to launch. Clean, scalable digital products built to move fast, stay simple, and perform in real-world use, driven by clarity, structured systems, and intentional design.
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. SERVICES SECTION (HORIZONTAL ROWS WITH DOTS & CATEGORIES)
+         \===================================================================== -->
+    <section
+      id="services"
+      class="w-full max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 py-20 sm:py-28"
+    >
+      <h2 class="text-[48px] sm:text-[64px] lg:text-[76px] font-semibold tracking-tight leading-none text-ink mb-12 sm:mb-16 reveal-item">
+        Services
+      </h2>
+
+      <div class="flex flex-col border-t border-hairline">
+        <!-- Service Row 1 -->
+        <div class="reveal-item flex flex-col md:flex-row md:items-center justify-between gap-4 py-8 sm:py-10 border-b border-hairline hover:bg-ink/[0.02] px-2 transition-colors rounded-xl">
+          <h3 class="text-[26px] sm:text-[32px] font-medium tracking-[-0.02em] text-ink">
+            ERP, CRM &amp; Offline-First Apps
+          </h3>
+          <div class="flex flex-wrap items-center gap-3 text-[16px] sm:text-[18px] text-muted">
+            <span>Billing &amp; Inventory</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span>Sync &amp; Databases</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span>Modern Rebuild</span>
+          </div>
+        </div>
+
+        <!-- Service Row 2 -->
+        <div class="reveal-item flex flex-col md:flex-row md:items-center justify-between gap-4 py-8 sm:py-10 border-b border-hairline hover:bg-ink/[0.02] px-2 transition-colors rounded-xl">
+          <h3 class="text-[26px] sm:text-[32px] font-medium tracking-[-0.02em] text-ink">
+            Schema-Driven UI &amp; Web Tools
+          </h3>
+          <div class="flex flex-wrap items-center gap-3 text-[16px] sm:text-[18px] text-muted">
+            <span>Angular &amp; React</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span>Pure CSS UI</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span>Static &amp; Studio Apps</span>
+          </div>
+        </div>
+
+        <!-- Service Row 3 -->
+        <div class="reveal-item flex flex-col md:flex-row md:items-center justify-between gap-4 py-8 sm:py-10 border-b border-hairline hover:bg-ink/[0.02] px-2 transition-colors rounded-xl">
+          <h3 class="text-[26px] sm:text-[32px] font-medium tracking-[-0.02em] text-ink">
+            Full-Stack Java &amp; Cloud Dev
+          </h3>
+          <div class="flex flex-wrap items-center gap-3 text-[16px] sm:text-[18px] text-muted">
+            <span>Spring Boot &amp; Hibernate</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span>MariaDB &amp; Docker</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span>AWS Lightsail</span>
+          </div>
+        </div>
+
+        <!-- Service Row 4 -->
+        <div class="reveal-item flex flex-col md:flex-row md:items-center justify-between gap-4 py-8 sm:py-10 border-b border-hairline hover:bg-ink/[0.02] px-2 transition-colors rounded-xl">
+          <h3 class="text-[26px] sm:text-[32px] font-medium tracking-[-0.02em] text-ink">
+            Product &amp; Hardware R&amp;D
+          </h3>
+          <div class="flex flex-wrap items-center gap-3 text-[16px] sm:text-[18px] text-muted">
+            <span>System Architecture</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span>ESP32 &amp; Embedded</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+            <span>Technical Guidance</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. FEATURED PROJECTS GRID + INTERACTIVE PROJECT MODAL
+         \===================================================================== -->
+    <section
+      id="work"
+      class="w-full max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 py-20 sm:py-28"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12 sm:mb-16 reveal-item">
+        <h2 class="text-[48px] sm:text-[64px] lg:text-[76px] font-semibold tracking-tight leading-[0.95] text-ink">
+          Featured<br />Projects
+        </h2>
+
+        <button
+          id="openAllProjectsBtn"
+          type="button"
+          class="arrow-cta text-[18px] font-medium text-ink self-start sm:self-end bg-transparent border-0 p-0"
+        >
+          <span class="rolling-text" data-roll="View All Work">View All Work</span>
+          <span class="arrow-box" aria-hidden="true">
+            <svg class="arrow-icon-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+            <svg class="arrow-icon-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-10">
+        <!-- Project cards rendered dynamically & wired to modal -->
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         8. THOUGHTS / BLOG SECTION + ALL POSTS CARD + READER MODAL
+         \===================================================================== -->
+    <section
+      id="thoughts"
+      class="w-full max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 py-20 sm:py-28"
+    >
+      <h2 class="text-[48px] sm:text-[64px] lg:text-[76px] font-semibold tracking-tight leading-none text-ink mb-12 sm:mb-16 reveal-item">
+        Thoughts
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 3 Article Cards populated by JS -->
+        <div id="articlesContainer" class="contents"></div>
+
+        <!-- "All Posts" Dark Card -->
+        <div class="reveal-item bg-ink text-cream rounded-[20px] p-6 min-h-[440px] flex flex-col justify-between shadow-lg">
+          <p class="text-[32px] sm:text-[40px] font-normal tracking-[-0.02em] leading-[1.18] text-cream">
+            Ideas, experiments, and practical lessons from building software.
+          </p>
+
+          <button
+            id="openArchiveModalBtn"
+            type="button"
+            class="arrow-cta text-[17px] font-medium text-cream self-start bg-transparent border-0 p-0 mt-8"
+          >
+            <span class="rolling-text" data-roll="All Articles">All Articles</span>
+            <span class="arrow-box border-cream text-cream" aria-hidden="true">
+              <svg class="arrow-icon-main" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+              <svg class="arrow-icon-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         9. CONTACT SECTION (SOCIAL ICONS + INTERACTIVE VALIDATED FORM)
+         \===================================================================== -->
+    <section
+      id="contact"
+      class="w-full max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 py-24 sm:py-32"
+    >
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <!-- Left Column: Heading, Copy & Rolling Social Buttons -->
+        <div class="lg:col-span-6 flex flex-col justify-between lg:min-h-[430px] gap-10 reveal-item">
+          <div class="space-y-5">
+            <h2 class="text-[48px] sm:text-[64px] lg:text-[76px] font-semibold tracking-tight leading-none text-ink">
+              Let’s talk.
+            </h2>
+            <p class="text-[18px] leading-[1.45] tracking-[-0.02em] text-ink/85 max-w-[460px]">
+              Have a project in mind, need technical help scaling a web product, or want to collaborate? Fill out the form and I’ll get back to you soon.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- GitHub -->
+            <a href="https://github.com/abhijeetr7" target="_blank" rel="noopener noreferrer" class="social-roll-btn" aria-label="GitHub">
+              <svg class="social-icon-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                <path d="M9 18c-4.51 2-5-2-7-2" />
+              </svg>
+              <svg class="social-icon-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                <path d="M9 18c-4.51 2-5-2-7-2" />
+              </svg>
+            </a>
+
+            <!-- LinkedIn -->
+            <a href="https://www.linkedin.com/in/imjeetrs/" target="_blank" rel="noopener noreferrer" class="social-roll-btn" aria-label="LinkedIn">
+              <svg class="social-icon-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                <rect x="2" y="9" width="4" height="12" />
+                <circle cx="4" cy="4" r="2" />
+              </svg>
+              <svg class="social-icon-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                <rect x="2" y="9" width="4" height="12" />
+                <circle cx="4" cy="4" r="2" />
+              </svg>
+            </a>
+
+            <!-- Personal Instagram -->
+            <a href="https://www.instagram.com/imjeetrs?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="social-roll-btn" aria-label="Personal Instagram">
+              <svg class="social-icon-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+              <svg class="social-icon-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+
+            <!-- Code & Throttle Bike Instagram -->
+            <a href="https://www.instagram.com/codeandthrottle.in/?hl=en" target="_blank" rel="noopener noreferrer" class="social-roll-btn" aria-label="Code & Throttle Instagram">
+              <svg class="social-icon-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.5" cy="17" r="3.5" />
+                <circle cx="18.5" cy="17" r="3.5" />
+                <path d="M15 6h4l-2 6h-5l-3-5h4" />
+              </svg>
+              <svg class="social-icon-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.5" cy="17" r="3.5" />
+                <circle cx="18.5" cy="17" r="3.5" />
+                <path d="M15 6h4l-2 6h-5l-3-5h4" />
+              </svg>
+            </a>
+
+            <!-- DEV.to -->
+            <a href="https://dev.to/imjeetrs" target="_blank" rel="noopener noreferrer" class="social-roll-btn" aria-label="DEV Community">
+              <svg class="social-icon-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 18l6-6-6-6" />
+                <path d="M8 6l-6 6 6 6" />
+              </svg>
+              <svg class="social-icon-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 18l6-6-6-6" />
+                <path d="M8 6l-6 6 6 6" />
+              </svg>
+            </a>
+
+            <!-- Medium -->
+            <a href="https://medium.com/@imjeetrs" target="_blank" rel="noopener noreferrer" class="social-roll-btn" aria-label="Medium">
+              <svg class="social-icon-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19V5l5.5 9L15 5v14" />
+                <path d="M19 5v14" />
+              </svg>
+              <svg class="social-icon-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19V5l5.5 9L15 5v14" />
+                <path d="M19 5v14" />
+              </svg>
+            </a>
+
+            <!-- Quora -->
+            <a href="https://www.quora.com/profile/Abhijeet-R-Patil-2" target="_blank" rel="noopener noreferrer" class="social-roll-btn" aria-label="Quora">
+              <svg class="social-icon-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8" />
+                <path d="M14 14l4 4" />
+              </svg>
+              <svg class="social-icon-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8" />
+                <path d="M14 14l4 4" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Dark Contact Form -->
+        <div class="lg:col-span-6 reveal-item">
+          <form id="contactForm" class="bg-ink text-cream rounded-[20px] p-5 sm:p-6 space-y-5 shadow-xl" novalidate>
+            <div>
+              <label for="contactName" class="block text-[16px] mb-2 text-cream">Name</label>
+              <input
+                id="contactName"
+                name="name"
+                type="text"
+                placeholder="Enter your name"
+                class="dark-input"
+                required
+              />
+              <p id="nameError" class="text-xs text-rose-400 mt-1.5 hidden">Please enter your name.</p>
+            </div>
+
+            <div>
+              <label for="contactEmail" class="block text-[16px] mb-2 text-cream">Email</label>
+              <input
+                id="contactEmail"
+                name="email"
+                type="email"
+                placeholder="Enter your email"
+                class="dark-input"
+                required
+              />
+              <p id="emailError" class="text-xs text-rose-400 mt-1.5 hidden">Please enter a valid email address.</p>
+            </div>
+
+            <div>
+              <label for="contactProject" class="block text-[16px] mb-2 text-cream">Your Project</label>
+              <textarea
+                id="contactProject"
+                name="project"
+                rows="5"
+                placeholder="Tell us about your project"
+                class="dark-input resize-y min-h-[130px]"
+                required
+              ></textarea>
+              <p id="projectError" class="text-xs text-rose-400 mt-1.5 hidden">Please share a brief summary of your project.</p>
+            </div>
+
+            <button
+              id="contactSubmitBtn"
+              type="submit"
+              class="rolling-btn w-full h-[46px] rounded-lg bg-cream text-ink font-medium text-[16px] cursor-pointer"
+            >
+              <span class="rolling-text" data-roll="Submit">Submit</span>
+            </button>
+
+            <!-- Submission Feedback Banner -->
+            <div id="formFeedback" class="hidden rounded-xl p-3.5 text-sm border border-emerald-400/30 bg-emerald-500/15 text-emerald-200">
+              Thanks for reaching out! Your message has been recorded locally for preview—you can also email <a href="mailto:abhijeetrs877@gmail.com" class="underline font-medium">jeet@codeandthrottle.in</a> directly.
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       10. DARK FOOTER WITH QUICK LINKS, CONTACT & WATERMARK TYPOGRAPHY
+       \======================================================================= -->
+  <footer class="relative bg-ink text-cream pt-24 sm:pt-32 pb-20 sm:pb-36 overflow-hidden">
+    <div class="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 relative z-10">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+        <h2 class="text-[44px] sm:text-[58px] lg:text-[68px] font-semibold tracking-tight leading-[1.04] text-cream max-w-[380px] reveal-item">
+          Scaling<br />Start-ups for Growth.
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-12 lg:gap-20 w-full lg:w-auto max-w-[680px]">
+          <!-- Quick Links -->
+          <div class="space-y-4 reveal-item">
+            <h4 class="text-[22px] sm:text-[26px] font-medium text-cream">/Quick links</h4>
+            <div class="flex flex-wrap gap-2.5">
+              <a href="#hero-section" class="rolling-btn bg-cream text-ink rounded-lg px-4 py-2 text-[15px]">
+                <span class="rolling-text" data-roll="Home">Home</span>
+              </a>
+              <a href="#bio-section" class="rolling-btn bg-cream text-ink rounded-lg px-4 py-2 text-[15px]">
+                <span class="rolling-text" data-roll="About Me">About Me</span>
+              </a>
+              <a href="#services" class="rolling-btn bg-cream text-ink rounded-lg px-4 py-2 text-[15px]">
+                <span class="rolling-text" data-roll="Services">Services</span>
+              </a>
+              <a href="#work" class="rolling-btn bg-cream text-ink rounded-lg px-4 py-2 text-[15px]">
+                <span class="rolling-text" data-roll="Works">Works</span>
+              </a>
+              <a href="#thoughts" class="rolling-btn bg-cream text-ink rounded-lg px-4 py-2 text-[15px]">
+                <span class="rolling-text" data-roll="Thoughts">Thoughts</span>
+              </a>
+              <a href="#contact" class="rolling-btn bg-cream text-ink rounded-lg px-4 py-2 text-[15px]">
+                <span class="rolling-text" data-roll="Contact">Contact</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Contact -->
+          <div class="space-y-4 reveal-item">
+            <h4 class="text-[22px] sm:text-[26px] font-medium text-cream">/Contact</h4>
+            <div class="space-y-2 text-[17px] text-cream/85">
+              <p>
+                <a href="mailto:abhijeetrs877@gmail.com" class="hover:underline hover:text-cream transition-colors">
+                  jeet@codeandthrottle.in
+                </a>
+              </p>
+              <p class="text-sm text-cream/55">
+                © <span id="footerYear">2026</span> Abhijeet Sitafale. All rights reserved.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Giant Watermark Typography 
+    <div id="footerWatermark" class="watermark-text mt-12 sm:mt-16 transition-transform duration-700 ease-out" aria-hidden="true">
+      IMJEETRS
+    </div>-->
+    
+    <!-- Giant Watermark Typography (Continuous Marquee) -->
+<div id="footerWatermark" class="marquee-wrapper mt-12 sm:mt-16 overflow-hidden select-none" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="watermark-text">IMJEETRS</span>
+    <span class="watermark-text">IMJEETRS</span>
+    <span class="watermark-text">IMJEETRS</span>
+  </div>
+  <div class="marquee-track" aria-hidden="true">
+    <span class="watermark-text">IMJEETRS</span>
+    <span class="watermark-text">IMJEETRS</span>
+    <span class="watermark-text">IMJEETRS</span>
+  </div>
+</div>
+  </footer>
+
+  <!-- =======================================================================
+       INTERACTIVE MODAL (PROJECT PREVIEW, ARTICLE READER & ARCHIVE)
+       \======================================================================= -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalPanel" class="modal-panel p-6 sm:p-8 relative">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-hairline">
+        <div>
+          <p id="modalKicker" class="text-xs uppercase tracking-wider text-muted font-medium mb-1">Details</p>
+          <h3 id="modalTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Modal Title</h3>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="w-10 h-10 rounded-xl bg-ink text-cream flex items-center justify-center hover:bg-ink/85 transition-colors cursor-pointer shrink-0"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="modalBody" class="py-6 space-y-5 text-[16px] leading-relaxed text-ink/90">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       VANILLA JAVASCRIPT: ALL INTERACTIONS, ANIMATIONS & DATA
+       \======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Set current year cleanly
+      const yearEl = document.getElementById('footerYear');
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      // =====================================================================
+      // DATA DEFINITIONS (PROJECTS & ARTICLES)
+      // =====================================================================
+      const PROJECTS = [
+  {
+    id: 'marathi-typing-pad',
+    title: 'Marathi Typing Pad',
+    subtitle: 'Phonetic Typing & Customizable On-Screen Keyboard',
+    category: 'Language & Utility Web App',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/Marathi-Phonetic-Typing-Customizable-On-Screen-Keyboard-web-application',
+    summary: 'A browser-based Marathi phonetic typing tool paired with a customizable on-screen keyboard web application.',
+    highlights: [
+      'Phonetic transliteration workflow for typing in Marathi',
+      'Interactive and customizable on-screen keyboard layout',
+      'Runs directly in the browser without complex build setup'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/Marathi-Phonetic-Typing-Customizable-On-Screen-Keyboard-web-application',
+    liveUrl: ''
+  },
+  {
+    id: 'retro-sh',
+    title: 'retro.sh',
+    subtitle: 'Retro Terminal & CLI-Inspired Web Experience',
+    category: 'Creative & Developer Tools',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/retro.sh',
+    summary: 'A retro shell-inspired web project blending vintage command-line aesthetics with interactive browser UI.',
+    highlights: [
+      'Retro terminal and command-line visual styling',
+      'Interactive browser-based interface',
+      'Lightweight standalone web implementation'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/retro.sh',
+    liveUrl: ''
+  },
+  {
+    id: 'theme-craft',
+    title: 'ThemeCraft',
+    subtitle: 'Theme-Based Template Studio & Blog Web App',
+    category: 'Content & Design Studio',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/Theme-Based-Template-Studio-Blog-Web-Application',
+    summary: 'A theme-driven template studio and blog web application for previewing and switching visual templates.',
+    highlights: [
+      'Dynamic visual theme and template switching',
+      'Structured blog and template studio layout',
+      'Built for fast static web deployment'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/Theme-Based-Template-Studio-Blog-Web-Application',
+    liveUrl: ''
+  },
+  {
+    id: 'code-and-throttle',
+    title: 'Code & Throttle',
+    subtitle: 'Software & Motorcycle Touring Web Platform',
+    category: 'Creator Brand & Web Platform',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/CodeAndThrotttle.in',
+    summary: 'Web platform for Code & Throttle combining software engineering notes, projects, and motorcycling stories.',
+    highlights: [
+      'Showcases software projects alongside riding and build logs',
+      'Custom brand identity and editorial presentation',
+      'Designed for static web hosting'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/CodeAndThrotttle.in',
+    liveUrl: ''
+  },
+  {
+    id: 'code-and-ride',
+    title: 'Code & Ride',
+    subtitle: 'Riding & Engineering Companion Project',
+    category: 'Creator & Mobility Web App',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/codeandride',
+    summary: 'A companion web repository focused on motorcycle riding logs, routes, and technical notes.',
+    highlights: [
+      'Organized around ride and engineering content',
+      'Clean responsive layout for desktop and mobile',
+      'Lightweight front-end web structure'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/codeandride',
+    liveUrl: ''
+  },
+  {
+    id: 'photoframe-os',
+    title: 'PhotoFrame OS',
+    subtitle: 'Glassmorphic Slideshow & Photo Display Web App',
+    category: 'Media & UI Experiment',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/PhotoFrame-OS',
+    summary: 'A glassmorphic slideshow web application built to display photo collections like a digital frame.',
+    highlights: [
+      'Translucent glass-inspired UI presentation',
+      'Photo slideshow and gallery display controls',
+      'Hosted cleanly via static web delivery'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/PhotoFrame-OS',
+    liveUrl: 'https://abhijeetr7.github.io/PhotoFrame-OS/'
+  },
+  {
+    id: 'imjeetrs',
+    title: 'imjeetrs',
+    subtitle: 'Personal Developer Profile & Showcase',
+    category: 'Portfolio & Identity',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/imjeetrs',
+    summary: 'Personal profile and project showcase highlighting software development work, links, and builds.',
+    highlights: [
+      'Central hub for projects, profiles, and technical work',
+      'Focused on clear navigation and fast loading',
+      'Maintained as an open-source web showcase'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/imjeetrs',
+    liveUrl: ''
+  },
+  {
+    id: 'macfolio',
+    title: 'MacFolio',
+    subtitle: 'macOS-Inspired Portfolio Interface',
+    category: 'Portfolio & Creative Development',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/macfolio',
+    summary: 'A personal portfolio concept styled after a desktop operating system interface.',
+    highlights: [
+      'Desktop window and dock-inspired portfolio UI',
+      'Interactive sections for projects and background',
+      'Built with standard web technologies'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/macfolio',
+    liveUrl: ''
+  },
+  {
+    id: 'smart-home',
+    title: 'Smart Home Control',
+    subtitle: 'Interactive IoT Dashboard',
+    category: 'IoT & Frontend Application',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/my-smart-home-app',
+    summary: 'A React dashboard simulating smart-home devices, live sensor readings, automation rules, and historical device data.',
+    highlights: [
+      'Interactive controls for device state and light intensity',
+      'Simulated sensor data and automation rule workflows',
+      'Historical data visualization and Firebase persistence'
+    ],
+    stack: ['React', 'JavaScript', 'Firebase', 'Recharts'],
+    repoUrl: 'https://github.com/abhijeetr7/my-smart-home-app',
+    liveUrl: 'https://abhijeetr7.github.io/my-smart-home-app/'
+  },
+  {
+    id: 'hashblog',
+    title: 'HashBlog',
+    subtitle: 'Lightweight Blogging Platform',
+    category: 'Content & Community',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/HashBlog',
+    summary: 'A lightweight blogging platform for discovering posts, reading full articles, and interacting through likes and comments.',
+    highlights: [
+      'Trending and latest post feeds',
+      'Blog detail views with likes and comments',
+      'Local storage persistence using vanilla JavaScript'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript', 'Local Storage'],
+    repoUrl: 'https://github.com/abhijeetr7/HashBlog',
+    liveUrl: 'https://abhijeetr7.github.io/HashBlog/'
+  },
+  {
+    id: 'blog-app',
+    title: 'Blog App',
+    subtitle: 'Article Publishing & Reading Web App',
+    category: 'Content & Publishing',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/Blog-App',
+    summary: 'A web application for creating, browsing, and reading blog posts with a clean content-first layout.',
+    highlights: [
+      'Post creation and article reading flows',
+      'Clean typography and responsive layout',
+      'Client-side web application architecture'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/Blog-App',
+    liveUrl: ''
+  },
+  {
+    id: 'github-user-search',
+    title: 'GitHub User Search App',
+    subtitle: 'Developer Profile Lookup Utility',
+    category: 'API & Developer Tools',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/GitHub-user-search-app',
+    summary: 'A web app for searching GitHub users and viewing profile stats, repositories, and account details.',
+    highlights: [
+      'Instant username search against GitHub profile data',
+      'Displays bio, repository counts, and social links',
+      'Responsive card layout with dark/light styling support'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript', 'GitHub API'],
+    repoUrl: 'https://github.com/abhijeetr7/GitHub-user-search-app',
+    liveUrl: ''
+  },
+  {
+    id: 'inventory-manager-lite',
+    title: 'Inventory Manager Lite',
+    subtitle: 'Lightweight Stock & Item Tracking App',
+    category: 'Business & Operations Tools',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/Inventory-Manager-Lite',
+    summary: 'A streamlined inventory management application for tracking items, quantities, and stock updates.',
+    highlights: [
+      'Add, update, and monitor inventory items quickly',
+      'Focused on practical small-scale stock tracking',
+      'Clean web interface with minimal overhead'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/Inventory-Manager-Lite',
+    liveUrl: ''
+  },
+  {
+    id: 'simple-invoice-generator',
+    title: 'Simple Invoice Generator',
+    subtitle: 'Quick Billing & Invoice Creation Tool',
+    category: 'Billing & Productivity Tools',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/Simple-Invoice-Generator',
+    summary: 'A browser-based invoice generator for creating itemized bills and totals without heavy accounting software.',
+    highlights: [
+      'Dynamic line-item entry and automatic total calculation',
+      'Clean printable invoice layout',
+      'Runs directly in the browser'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/Simple-Invoice-Generator',
+    liveUrl: ''
+  },
+  {
+    id: '3d-product-box-mockup',
+    title: '3D Product Box Mockup Generator',
+    subtitle: 'Dimension-Driven Packaging Preview Tool',
+    category: 'Design & Visualization Tools',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/3D-Product-Box-Mockup-Generator-with-Dimensions',
+    summary: 'An interactive 3D box mockup generator that previews product packaging dimensions directly in the browser.',
+    highlights: [
+      'Adjustable box dimensions and 3D visual preview',
+      'Helps visualize packaging proportions before production',
+      'Interactive browser-based tool'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/3D-Product-Box-Mockup-Generator-with-Dimensions',
+    liveUrl: ''
+  },
+  {
+    id: 'life-compass-dashboard',
+    title: 'Life Compass Dashboard',
+    subtitle: 'Personal Goals & Habits Tracking Dashboard',
+    category: 'Productivity & Personal Tracking',
+    year: 'Open Source',
+    image: 'https://opengraph.githubassets.com/1/abhijeetr7/Life-Compass-Dashboard',
+    summary: 'A personal dashboard for organizing goals, focus areas, and daily progress in one place.',
+    highlights: [
+      'Centralized view for personal goals and priorities',
+      'Structured dashboard cards for quick status checks',
+      'Built as a standalone web application'
+    ],
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/abhijeetr7/Life-Compass-Dashboard',
+    liveUrl: ''
+  }
+];
+
+
+      const ARTICLES = [
+        {
+          slug: 'dev-community-imjeetrs',
+          title: 'DEV Community: Full-Stack, Angular Internals & Schema-Driven UI',
+          date: 'DEV Community',
+          readTime: '@imjeetrs',
+          image: 'https://opengraph.githubassets.com/1/abhijeetr7/HashBlog',
+          excerpt: 'Notes and focus areas on Java, Spring Boot, Hibernate, Angular, React, TypeScript, offline-first ERPs, and ESP32 hardware experiments.',
+          content: [
+            'My DEV Community profile tracks my core full-stack engineering stack alongside ongoing experiments in Angular internals, serverless Java, Firebase, real-time AI workflows, and schema-driven UI/form engines.',
+            'Visit dev.to/imjeetrs to follow ongoing development notes, project builds, and technical topics.'
+          ]
+        },
+        {
+          slug: 'medium-imjeetrs',
+          title: 'Medium Essays: Architecture, AI & Clean Energy',
+          date: 'Medium',
+          readTime: '@imjeetrs',
+          image: 'https://opengraph.githubassets.com/1/abhijeetr7/my-smart-home-app',
+          excerpt: 'Long-form writing exploring Java + Angular architecture, dynamic forms, database practices, AI concepts, and sustainability/renewable energy.',
+          content: [
+            'On Medium (@imjeetrs), I write longer breakdowns covering software architecture, dynamic form design, database engineering, practical AI ideas, and renewable energy & sustainability.',
+            'Explore the full profile at medium.com/@imjeetrs.'
+          ]
+        },
+        {
+          slug: 'quora-abhijeet-r-patil',
+          title: 'Quora Q&A: Physics, Energy & Applied Systems',
+          date: 'Quora',
+          readTime: 'Abhijeet-R-Patil-2',
+          image: 'https://opengraph.githubassets.com/1/abhijeetr7/NewsPaper',
+          excerpt: 'Answers and discussions spanning engineering fundamentals, solar and battery systems, grid integration, and sustainable technology.',
+          content: [
+            'On Quora, I share explanations and answers across physics, engineering, solar/battery/energy storage systems, and sustainability.',
+            'Check out my profile at quora.com/profile/Abhijeet-R-Patil-2.'
+          ]
+        }
+      ];
+
+      // =====================================================================
+      // 1. ROLLING TEXT CHARACTER STAGGER SETUP
+      // =====================================================================
+      function initRollingTexts() {
+        document.querySelectorAll('.rolling-text').forEach((el) => {
+          const text = el.getAttribute('data-roll') || el.textContent.trim();
+          el.textContent = '';
+
+          const mainTrack = document.createElement('span');
+          mainTrack.className = 'rolling-text-track';
+
+          const cloneTrack = document.createElement('span');
+          cloneTrack.className = 'rolling-text-clone';
+          cloneTrack.setAttribute('aria-hidden', 'true');
+
+          [...text].forEach((ch, idx) => {
+            const displayChar = ch === ' ' ? '\u00A0' : ch;
+            const delay = `${Math.min(idx * 18, 180)}ms`;
+
+            const c1 = document.createElement('span');
+            c1.className = 'rolling-char';
+            c1.style.transitionDelay = delay;
+            c1.textContent = displayChar;
+            mainTrack.appendChild(c1);
+
+            const c2 = document.createElement('span');
+            c2.className = 'rolling-char';
+            c2.style.transitionDelay = delay;
+            c2.textContent = displayChar;
+            cloneTrack.appendChild(c2);
+          });
+
+          el.appendChild(mainTrack);
+          el.appendChild(cloneTrack);
+        });
+      }
+
+      // =====================================================================
+      // 2. FLOATING NAVBAR DRAWER TOGGLE
+      // =====================================================================
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const navDrawer = document.getElementById('navDrawer');
+      const floatingNavWrap = document.getElementById('floatingNavWrap');
+
+      function setDrawerState(open) {
+        if (!menuToggleBtn || !navDrawer || !floatingNavWrap) return;
+        menuToggleBtn.setAttribute('aria-expanded', String(open));
+        menuToggleBtn.classList.toggle('is-open', open);
+        navDrawer.classList.toggle('is-open', open);
+        floatingNavWrap.classList.toggle('is-open', open);
+      }
+
+      if (menuToggleBtn) {
+        menuToggleBtn.addEventListener('click', () => {
+          const isOpen = menuToggleBtn.getAttribute('aria-expanded') === 'true';
+          setDrawerState(!isOpen);
+        });
+      }
+
+      document.querySelectorAll('.drawer-link').forEach((link) => {
+        link.addEventListener('click', () => setDrawerState(false));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (floatingNavWrap && !floatingNavWrap.contains(e.target)) {
+          setDrawerState(false);
+        }
+      });
+
+      // =====================================================================
+      // 3. DRAGGABLE HOLOGRAPHIC SHAPES & PORTRAIT GRAYSCALE / 3D FLIP
+      // =====================================================================
+      function makeDraggable(el) {
+        if (!el) return;
+        let active = false;
+        let startX = 0;
+        let startY = 0;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        const applyTransform = () => {
+          el.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`;
+        };
+
+        el.addEventListener('pointerdown', (e) => {
+          active = true;
+          el.setPointerCapture(e.pointerId);
+          startX = e.clientX - offsetX;
+          startY = e.clientY - offsetY;
+          el.style.transition = 'none';
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!active) return;
+          offsetX = e.clientX - startX;
+          offsetY = e.clientY - startY;
+          applyTransform();
+        });
+
+        const endDrag = () => {
+          if (!active) return;
+          active = false;
+          el.style.transition = 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)';
+        };
+
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+      }
+
+      makeDraggable(document.getElementById('holoShapeLeft'));
+      makeDraggable(document.getElementById('holoShapeRight'));
+
+      const portraitContainer = document.getElementById('portraitContainer');
+      const portraitCard = document.getElementById('portraitCard');
+      const toggleGrayscaleBtn = document.getElementById('toggleGrayscaleBtn');
+      const toggleFlipPortraitBtn = document.getElementById('toggleFlipPortraitBtn');
+
+      let isGrayscale = true;
+      let isPortraitFlipped = false;
+
+      if (toggleGrayscaleBtn && portraitContainer) {
+        toggleGrayscaleBtn.addEventListener('click', () => {
+          isGrayscale = !isGrayscale;
+          portraitContainer.classList.toggle('portrait-grayscale', isGrayscale);
+          toggleGrayscaleBtn.textContent = `Grayscale: ${isGrayscale ? 'ON' : 'OFF'}`;
+        });
+      }
+
+      if (toggleFlipPortraitBtn && portraitCard) {
+        toggleFlipPortraitBtn.addEventListener('click', () => {
+          isPortraitFlipped = !isPortraitFlipped;
+          portraitCard.classList.toggle('is-flipped', isPortraitFlipped);
+          toggleFlipPortraitBtn.textContent = isPortraitFlipped ? 'Show Front' : 'Flip Portrait';
+        });
+      }
+
+      // =====================================================================
+      // 4. SCROLL-TRIGGERED WORD-BY-WORD QUOTE HIGHLIGHTER
+      // =====================================================================
+      const quoteEl = document.getElementById('highlightQuote');
+      let quoteWordSpans = [];
+
+      if (quoteEl) {
+        const rawText = quoteEl.textContent.trim();
+        const words = rawText.split(/\s+/);
+        quoteEl.innerHTML = '';
+        words.forEach((w) => {
+          const span = document.createElement('span');
+          span.className = 'quote-word';
+          span.textContent = w;
+          quoteEl.appendChild(span);
+          quoteWordSpans.push(span);
+        });
+      }
+
+      function updateScrollEffects() {
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const winH = window.innerHeight || 800;
+
+        // Word-by-word highlight progress through quote section
+        if (quoteEl && quoteWordSpans.length > 0) {
+          const rect = quoteEl.getBoundingClientRect();
+          const startTrigger = winH * 0.85;
+          const endTrigger = winH * 0.22;
+          const totalDist = Math.max(startTrigger - endTrigger, 1);
+          const progress = Math.min(Math.max((startTrigger - rect.top) / totalDist, 0), 1);
+          const activeCount = Math.floor(progress * (quoteWordSpans.length + 0.5));
+
+          quoteWordSpans.forEach((span, idx) => {
+            span.classList.toggle('is-active', idx < activeCount);
+          });
+        }
+
+        // Subtle parallax shift on footer watermark
+        const watermark = document.getElementById('footerWatermark');
+        if (watermark) {
+          const shift = Math.min(Math.max((scrollY * 0.04) % 40, 0), 32);
+          watermark.style.transform = `translateY(${shift - 12}px)`;
+        }
+      }
+
+      window.addEventListener('scroll', updateScrollEffects, { passive: true });
+      window.addEventListener('resize', updateScrollEffects, { passive: true });
+
+      // =====================================================================
+      // 5. INTERSECTION OBSERVER FOR SECTION REVEALS
+      // =====================================================================
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      );
+
+      document.querySelectorAll('.reveal-item').forEach((el) => {
+        revealObserver.observe(el);
+      });
+
+      // =====================================================================
+      // 6. RENDER PROJECTS & ARTICLES + MODAL HANDLERS
+      // =====================================================================
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalKicker = document.getElementById('modalKicker');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      let lastFocusedElement = null;
+
+      function openModal({ kicker, title, htmlContent }) {
+        if (!modalBackdrop || !modalTitle || !modalBody) return;
+        lastFocusedElement = document.activeElement;
+        if (modalKicker) modalKicker.textContent = kicker || 'Overview';
+        modalTitle.textContent = title || '';
+        modalBody.innerHTML = htmlContent || '';
+        modalBackdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        if (closeModalBtn) closeModalBtn.focus();
+      }
+
+      function closeModal() {
+        if (!modalBackdrop) return;
+        modalBackdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+          lastFocusedElement.focus();
+        }
+      }
+
+      if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', closeModal);
+      }
+
+      if (modalBackdrop) {
+        modalBackdrop.addEventListener('click', (e) => {
+          if (e.target === modalBackdrop) {
+            closeModal();
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setDrawerState(false);
+          if (modalBackdrop && modalBackdrop.classList.contains('is-open')) {
+            closeModal();
+          }
+        }
+      });
+
+      function showProjectModal(project) {
+        const bullets = project.highlights
+          .map((item) => `<li class="flex items-start gap-2.5"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-ink shrink-0"></span><span>${item}</span></li>`)
+          .join('');
+
+        const stackBadges = project.stack
+          .map((tag) => `<span class="px-3 py-1 rounded-full text-xs font-medium bg-ink text-cream">${tag}</span>`)
+          .join('');
+
+        openModal({
+          kicker: `${project.category} · ${project.year}`,
+          title: project.title,
+          htmlContent: `
+            <div class="rounded-2xl overflow-hidden aspect-[16/9] bg-ink/5">
+              <img src="${project.image}" alt="${project.title}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x450/111111/faf7f3?text=${encodeURIComponent(project.title)}';" />
+            </div>
+            <p class="text-lg font-medium text-ink">${project.subtitle}</p>
+            <p>${project.summary}</p>
+            <div class="space-y-2 pt-1">
+              <h4 class="text-sm font-semibold uppercase tracking-wider text-muted">Key Engineering Highlights</h4>
+              <ul class="space-y-1.5 text-[15px]">${bullets}</ul>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">${stackBadges}</div>
+            <div class="pt-4 border-t border-hairline flex flex-wrap items-center gap-3">
+              <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-ink text-cream text-sm font-medium hover:bg-ink/85 transition-colors">View Source on GitHub ↗</a>
+              ${project.liveUrl ? '<a href="' + project.liveUrl + '" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl border border-hairline text-ink text-sm font-medium hover:bg-ink/5 transition-colors">Live Demo ↗</a>' : ''}
+              <a href="#contact" id="modalProjectCta" class="px-4 py-2.5 rounded-xl border border-hairline text-ink text-sm font-medium hover:bg-ink/5 transition-colors">Discuss a Build →</a>
+            </div>
+          `
+        });
+
+        const ctaLink = document.getElementById('modalProjectCta');
+        if (ctaLink) {
+          ctaLink.addEventListener('click', () => closeModal());
+        }
+      }
+
+      // Render Featured Projects
+      const projectsGrid = document.getElementById('projectsGrid');
+      if (projectsGrid) {
+        PROJECTS.forEach((proj) => {
+          const article = document.createElement('article');
+          article.className = 'project-card reveal-item';
+          article.setAttribute('tabindex', '0');
+          article.setAttribute('role', 'button');
+          article.setAttribute('aria-label', `Inspect project ${proj.title}`);
+
+          article.innerHTML = `
+            <div class="project-image-wrap">
+              <img
+                src="${proj.image}"
+                alt="${proj.title} — ${proj.subtitle}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='https://placehold.co/900x620/111111/faf7f3?text=${encodeURIComponent(proj.title)}';"
+              />
+            </div>
+            <div class="flex items-start justify-between gap-4 px-0.5">
+              <div>
+                <h3 class="text-[26px] sm:text-[30px] font-medium tracking-[-0.02em] leading-tight text-ink">${proj.title}</h3>
+                <p class="text-[16px] text-muted mt-0.5">${proj.subtitle}</p>
+              </div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full border border-hairline text-ink/75 mt-1.5 shrink-0">
+                Inspect ↗
+              </span>
+            </div>
+          `;
+
+          article.addEventListener('click', () => showProjectModal(proj));
+          article.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              showProjectModal(proj);
+            }
+          });
+
+          projectsGrid.appendChild(article);
+          revealObserver.observe(article);
+        });
+      }
+
+      const openAllProjectsBtn = document.getElementById('openAllProjectsBtn');
+      if (openAllProjectsBtn) {
+        openAllProjectsBtn.addEventListener('click', () => {
+          const listHtml = PROJECTS.map(
+            (p) => `
+              <div class="p-4 rounded-2xl border border-hairline bg-cream flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="text-xs uppercase tracking-wider text-muted">${p.category} · ${p.year}</div>
+                  <div class="text-xl font-semibold text-ink">${p.title}</div>
+                  <p class="text-sm text-ink/75 mt-1">${p.summary}</p>
+                </div>
+                <button type="button" data-open-proj="${p.id}" class="px-4 py-2 rounded-xl bg-ink text-cream text-sm font-medium shrink-0 cursor-pointer hover:bg-ink/85">
+                  Case Study
+                </button>
+              </div>
+            `
+          ).join('');
+
+          openModal({
+            kicker: 'Selected Portfolio',
+            title: 'All Featured Projects',
+            htmlContent: `<div class="space-y-3">${listHtml}</div>`
+          });
+
+          modalBody.querySelectorAll('[data-open-proj]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const found = PROJECTS.find((item) => item.id === btn.getAttribute('data-open-proj'));
+              if (found) showProjectModal(found);
+            });
+          });
+        });
+      }
+
+      // Render 3D Flippable Testimonials
+      const articlesContainer = document.getElementById('articlesContainer');
+
+      function showArticleModal(article) {
+        const paragraphs = article.content
+          .map((p) => `<p class="text-[16px] leading-[1.65] text-ink/90">${p}</p>`)
+          .join('');
+
+        openModal({
+          kicker: `${article.date} · ${article.readTime}`,
+          title: article.title,
+          htmlContent: `
+            <div class="rounded-2xl overflow-hidden aspect-[16/9] bg-ink/5">
+              <img src="${article.image}" alt="${article.title}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/800x450/111111/faf7f3?text=Article';" />
+            </div>
+            <p class="text-lg font-medium text-ink italic">${article.excerpt}</p>
+            <div class="space-y-4 pt-2">${paragraphs}</div>
+          `
+        });
+      }
+
+      if (articlesContainer) {
+        ARTICLES.forEach((art) => {
+          const card = document.createElement('article');
+          card.className = 'thought-card reveal-item';
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', `Read article: ${art.title}`);
+
+          card.innerHTML = `
+            <img
+              class="thought-bg"
+              src="${art.image}"
+              alt="${art.title}"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://placehold.co/640x480/111111/faf7f3?text=Note';"
+            />
+            <div class="thought-overlay"></div>
+            <div class="relative z-10 space-y-2.5">
+              <div class="text-sm text-cream/80 font-normal">${art.date} · ${art.readTime}</div>
+              <h3 class="text-[25px] sm:text-[28px] font-medium tracking-[-0.02em] leading-[1.18] text-cream">${art.title}</h3>
+              <p class="text-[15px] text-cream/85 leading-[1.4]">${art.excerpt}</p>
+            </div>
+          `;
+
+          card.addEventListener('click', () => showArticleModal(art));
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              showArticleModal(art);
+            }
+          });
+
+          articlesContainer.appendChild(card);
+          revealObserver.observe(card);
+        });
+
+        if (ARTICLES.length === 0) {
+          const emptyState = document.createElement('div');
+          emptyState.className = 'reveal-item rounded-[20px] border border-hairline p-6 min-h-[300px] flex flex-col justify-between';
+          emptyState.innerHTML = `
+            <div>
+              <p class="text-xs uppercase tracking-widest text-muted mb-3">Writing & Notes</p>
+              <h3 class="text-[26px] sm:text-[30px] font-medium tracking-[-0.02em] leading-tight text-ink">Ideas, learnings & things worth sharing.</h3>
+              <p class="text-[15px] leading-relaxed text-muted mt-3">Your published articles and posts will appear here once their public links are added.</p>
+            </div>
+            <a href="https://www.linkedin.com/in/imjeetrs/" target="_blank" rel="noopener noreferrer" class="arrow-cta text-[16px] font-medium text-ink self-start mt-6">Visit LinkedIn <span aria-hidden="true">↗</span></a>
+          `;
+          articlesContainer.appendChild(emptyState);
+          revealObserver.observe(emptyState);
+        }
+      }
+
+      const openArchiveModalBtn = document.getElementById('openArchiveModalBtn');
+      if (openArchiveModalBtn) {
+        openArchiveModalBtn.addEventListener('click', () => {
+          if (ARTICLES.length === 0) {
+            openModal({
+              kicker: 'Writing & Notes',
+              title: 'Posts Coming Soon',
+              htmlContent: `<p class="text-[16px] leading-relaxed text-ink/80">Posts from Medium, LinkedIn, DEV Community, and Quora will be added here when their public links are available.</p><p class="pt-4"><a class="underline" href="https://www.linkedin.com/in/imjeetrs/" target="_blank" rel="noopener noreferrer">Visit my LinkedIn profile ↗</a></p>`
+            });
+            return;
+          }
+          const itemsHtml = ARTICLES.map(
+            (a) => `
+              <div class="p-4 rounded-2xl border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="text-xs text-muted">${a.date} · ${a.readTime}</div>
+                  <div class="text-lg font-semibold text-ink mt-0.5">${a.title}</div>
+                  <p class="text-sm text-ink/75 mt-1">${a.excerpt}</p>
+                </div>
+                <button type="button" data-read-slug="${a.slug}" class="px-4 py-2 rounded-xl bg-ink text-cream text-sm font-medium shrink-0 cursor-pointer hover:bg-ink/85">
+                  Read Note
+                </button>
+              </div>
+            `
+          ).join('');
+
+          openModal({
+            kicker: 'Writing & Notes',
+            title: 'All Published Thoughts',
+            htmlContent: `<div class="space-y-3">${itemsHtml}</div>`
+          });
+
+          modalBody.querySelectorAll('[data-read-slug]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const found = ARTICLES.find((item) => item.slug === btn.getAttribute('data-read-slug'));
+              if (found) showArticleModal(found);
+            });
+          });
+        });
+      }
+
+      // =====================================================================
+      // 7. CONTACT FORM VALIDATION & SUBMISSION FEEDBACK
+      // =====================================================================
+      const contactForm = document.getElementById('contactForm');
+      const nameInput = document.getElementById('contactName');
+      const emailInput = document.getElementById('contactEmail');
+      const projectInput = document.getElementById('contactProject');
+      const nameError = document.getElementById('nameError');
+      const emailError = document.getElementById('emailError');
+      const projectError = document.getElementById('projectError');
+      const formFeedback = document.getElementById('formFeedback');
+
+      function isValidEmail(val) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+      }
+
+      if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+
+          const nameVal = nameInput ? nameInput.value.trim() : '';
+          const emailVal = emailInput ? emailInput.value.trim() : '';
+          const projectVal = projectInput ? projectInput.value.trim() : '';
+
+          let valid = true;
+
+          if (!nameVal) {
+            nameError?.classList.remove('hidden');
+            valid = false;
+          } else {
+            nameError?.classList.add('hidden');
+          }
+
+          if (!emailVal || !isValidEmail(emailVal)) {
+            emailError?.classList.remove('hidden');
+            valid = false;
+          } else {
+            emailError?.classList.add('hidden');
+          }
+
+          if (!projectVal) {
+            projectError?.classList.remove('hidden');
+            valid = false;
+          } else {
+            projectError?.classList.add('hidden');
+          }
+
+          if (!valid) {
+            formFeedback?.classList.add('hidden');
+            return;
+          }
+
+          // Store submission in sessionStorage for convenience
+          try {
+            const submissions = JSON.parse(sessionStorage.getItem('jeetPortfolioMessages') || '[]');
+            submissions.push({
+              name: nameVal,
+              email: emailVal,
+              project: projectVal,
+              timestamp: new Date().toISOString()
+            });
+            sessionStorage.setItem('jeetPortfolioMessages', JSON.stringify(submissions));
+          } catch (_) {
+            // Ignore storage restrictions
+          }
+
+          formFeedback?.classList.remove('hidden');
+          contactForm.reset();
+        });
+      }
+
+      // Initialize everything on load
+      initRollingTexts();
+      updateScrollEffects();
+    })();
+  </script>
+</body>
+</html>
